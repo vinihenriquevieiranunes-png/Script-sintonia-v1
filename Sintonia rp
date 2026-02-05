@@ -1,0 +1,439 @@
+-- [[ RAYZEN BLACK HUB - V5 FINAL MULTIPLATFORM ]] --
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local Player = Players.LocalPlayer
+local Camera = workspace.CurrentCamera
+
+local ScreenGui = Instance.new("ScreenGui")
+local MainFrame = Instance.new("Frame")
+local TitleContainer = Instance.new("Frame")
+local TitleImage = Instance.new("ImageLabel") 
+local TitleRayzen = Instance.new("TextLabel")
+local TitleHub = Instance.new("TextLabel")
+local TitleLine = Instance.new("Frame")
+local MenuContainer = Instance.new("ScrollingFrame") 
+local ContentContainer = Instance.new("Frame") 
+local CloseBtn = Instance.new("TextButton")
+local MinimizeBtn = Instance.new("TextButton")
+local ScaleBtn = Instance.new("TextButton")
+local Icon = Instance.new("ImageButton")
+
+local ProfileFrame = Instance.new("Frame")
+local ProfileImage = Instance.new("ImageLabel")
+local ProfileName = Instance.new("TextLabel")
+
+local NeonPurple = Color3.fromRGB(180, 0, 255)
+local imageId = "rbxassetid://117620582971213"
+
+-- Variáveis de Estado
+local AimMode = "Off" 
+local ESPEnabled = false
+local Pages = {}
+
+-- [[ CONFIGURAÇÃO DO CÍRCULO FOV ]] --
+local FOVGui = Instance.new("ScreenGui", game:GetService("CoreGui"))
+local FOVFrame = Instance.new("Frame", FOVGui)
+FOVFrame.Name = "RayzenFOV"
+FOVFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+FOVFrame.BackgroundColor3 = NeonPurple
+FOVFrame.BackgroundTransparency = 0.9
+FOVFrame.Size = UDim2.new(0, 300, 0, 300)
+FOVFrame.Visible = false
+Instance.new("UICorner", FOVFrame).CornerRadius = UDim.new(1, 0)
+local FOVStroke = Instance.new("UIStroke", FOVFrame)
+FOVStroke.Color = NeonPurple
+FOVStroke.Thickness = 2
+
+-- [[ FOLDER DE SEGURANÇA ]] --
+local ESP_Folder = Instance.new("Folder")
+ESP_Folder.Name = "Internal_" .. math.random(1000, 9999)
+ESP_Folder.Parent = game:GetService("CoreGui")
+
+-- [[ CONFIGURAÇÕES UI ]] --
+ScreenGui.Name = "RayzenBlackHub"
+ScreenGui.Parent = game:GetService("CoreGui")
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+local function AddNeonStroke(parent, thickness)
+	local stroke = Instance.new("UIStroke")
+	stroke.Parent = parent
+	stroke.Color = NeonPurple
+	stroke.Thickness = thickness
+	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	return stroke
+end
+
+-- [[ ÍCONE FLUTUANTE ]] --
+Icon.Name = "Icon"
+Icon.Parent = ScreenGui
+Icon.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+Icon.Position = UDim2.new(0.05, 0, 0.2, 0)
+Icon.Size = UDim2.new(0, 55, 0, 55)
+Icon.Image = imageId
+Icon.Active = true
+local UICornerIcon = Instance.new("UICorner")
+UICornerIcon.CornerRadius = UDim.new(0, 12)
+UICornerIcon.Parent = Icon
+AddNeonStroke(Icon, 3)
+
+-- [[ PAINEL PRINCIPAL ]] --
+MainFrame.Name = "MainFrame"
+MainFrame.Parent = ScreenGui
+MainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+MainFrame.Position = UDim2.new(0.5, -275, 0.5, -175)
+MainFrame.Size = UDim2.new(0, 550, 0, 350) 
+MainFrame.Visible = true 
+MainFrame.Active = true
+MainFrame.ClipsDescendants = true
+Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 10)
+AddNeonStroke(MainFrame, 2)
+
+-- Título
+TitleContainer.Parent = MainFrame
+TitleContainer.BackgroundTransparency = 1
+TitleContainer.Position = UDim2.new(0, 10, 0, 5)
+TitleContainer.Size = UDim2.new(0, 350, 0, 30)
+
+TitleImage.Parent = TitleContainer
+TitleImage.BackgroundTransparency = 1
+TitleImage.Size = UDim2.new(0, 30, 0, 30)
+TitleImage.Image = imageId
+Instance.new("UICorner", TitleImage).CornerRadius = UDim.new(1, 0)
+
+TitleRayzen.Parent = TitleContainer
+TitleRayzen.BackgroundTransparency = 1
+TitleRayzen.Position = UDim2.new(0, 40, 0, 0)
+TitleRayzen.Size = UDim2.new(0, 135, 1, 0)
+TitleRayzen.Font = Enum.Font.GothamBold
+TitleRayzen.Text = "RAYZEN BLACK"
+TitleRayzen.TextColor3 = NeonPurple
+TitleRayzen.TextSize = 17
+TitleRayzen.TextXAlignment = Enum.TextXAlignment.Left
+
+TitleHub.Parent = TitleContainer
+TitleHub.BackgroundTransparency = 1
+TitleHub.Position = UDim2.new(0, 175, 0, 0)
+TitleHub.Size = UDim2.new(0, 50, 1, 0)
+TitleHub.Font = Enum.Font.GothamBold
+TitleHub.Text = "HUB"
+TitleHub.TextColor3 = Color3.fromRGB(255, 255, 255)
+TitleHub.TextSize = 17
+
+TitleLine.Parent = MainFrame
+TitleLine.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+TitleLine.BorderSizePixel = 0
+TitleLine.Position = UDim2.new(0, 15, 0, 40)
+TitleLine.Size = UDim2.new(0, 520, 0, 1)
+
+-- Conteúdo
+MenuContainer.Parent = MainFrame
+MenuContainer.BackgroundTransparency = 1
+MenuContainer.Position = UDim2.new(0, 10, 0, 55)
+MenuContainer.Size = UDim2.new(0, 160, 0, 240)
+MenuContainer.ScrollBarThickness = 2
+local UIList = Instance.new("UIListLayout", MenuContainer)
+UIList.Padding = UDim.new(0, 8)
+
+ContentContainer.Parent = MainFrame
+ContentContainer.BackgroundTransparency = 1
+ContentContainer.Position = UDim2.new(0, 180, 0, 55)
+ContentContainer.Size = UDim2.new(1, -195, 1, -100)
+
+local function CreatePage(name)
+	local page = Instance.new("ScrollingFrame")
+	page.Name = name.."Page"
+	page.Parent = ContentContainer
+	page.Size = UDim2.new(1, 0, 1, 0)
+	page.BackgroundTransparency = 1
+	page.Visible = false
+	page.ScrollBarThickness = 3
+	page.CanvasSize = UDim2.new(0,0,0,0)
+	page.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	local layout = Instance.new("UIListLayout", page)
+	layout.Padding = UDim.new(0, 10)
+	Pages[name] = page
+	return page
+end
+
+local CombatPage = CreatePage("Combat")
+local VisualsPage = CreatePage("Visuals")
+
+local function CreateToggle(parent, text, callback)
+	local container = Instance.new("Frame")
+	container.Size = UDim2.new(1, -10, 0, 45)
+	container.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+	container.Parent = parent
+	Instance.new("UICorner", container).CornerRadius = UDim.new(0, 8)
+	
+	local label = Instance.new("TextLabel")
+	label.Parent = container
+	label.BackgroundTransparency = 1
+	label.Position = UDim2.new(0, 15, 0, 0)
+	label.Size = UDim2.new(0.6, 0, 1, 0)
+	label.Text = text
+	label.TextColor3 = Color3.fromRGB(255, 255, 255)
+	label.Font = Enum.Font.GothamMedium
+	label.TextSize = 14
+	label.TextXAlignment = Enum.TextXAlignment.Left
+
+	local switchBg = Instance.new("TextButton")
+	switchBg.Parent = container
+	switchBg.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+	switchBg.Position = UDim2.new(1, -55, 0.5, -12)
+	switchBg.Size = UDim2.new(0, 45, 0, 24)
+	switchBg.Text = ""
+	Instance.new("UICorner", switchBg).CornerRadius = UDim.new(1, 0)
+
+	local circle = Instance.new("Frame")
+	circle.Parent = switchBg
+	circle.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	circle.Position = UDim2.new(0, 2, 0.5, -10)
+	circle.Size = UDim2.new(0, 20, 0, 20)
+	Instance.new("UICorner", circle).CornerRadius = UDim.new(1, 0)
+
+	local active = false
+	switchBg.MouseButton1Click:Connect(function()
+		active = not active
+		local targetPos = active and UDim2.new(0, 23, 0.5, -10) or UDim2.new(0, 2, 0.5, -10)
+		local targetColor = active and NeonPurple or Color3.fromRGB(50, 50, 50)
+		
+		TweenService:Create(circle, TweenInfo.new(0.2, Enum.EasingStyle.Quart), {Position = targetPos}):Play()
+		TweenService:Create(switchBg, TweenInfo.new(0.2, Enum.EasingStyle.Quart), {BackgroundColor3 = targetColor}):Play()
+		
+		callback(active)
+	end)
+end
+
+-- [[ LÓGICA DE MIRA ]] --
+local function GetClosestTarget()
+    local target = nil
+    local dist = math.huge
+    local center = Vector2.new(Camera.ViewportSize.X/2, Camera.ViewportSize.Y/2)
+
+    for _, v in pairs(Players:GetPlayers()) do
+        if v ~= Player and v.Character and v.Character:FindFirstChild("Head") and v.Character:FindFirstChild("Humanoid") then
+            if v.Character.Humanoid.Health > 0 then
+                local head = v.Character.Head
+                local pos, onScreen = Camera:WorldToViewportPoint(head.Position)
+                
+                if onScreen then
+                    local screenDist = (Vector2.new(pos.X, pos.Y) - center).Magnitude
+                    if AimMode == "LockOn" then
+                        if screenDist < (FOVFrame.Size.X.Offset / 2) and screenDist < dist then
+                            target = head
+                            dist = screenDist
+                        end
+                    elseif AimMode == "Smooth" then
+                        if screenDist < dist then
+                            target = head
+                            dist = screenDist
+                        end
+                    end
+                end
+            end
+        end
+    end
+    return target
+end
+
+-- [[ LOOP PRINCIPAL (COM CORREÇÃO ESP) ]] --
+RunService.RenderStepped:Connect(function()
+    FOVFrame.Position = UDim2.new(0.5, 0, 0.5, 0)
+
+    -- Mira
+    if AimMode ~= "Off" then
+        local target = GetClosestTarget()
+        if target then
+            local lookAt = CFrame.new(Camera.CFrame.Position, target.Position)
+            if AimMode == "Smooth" then
+                Camera.CFrame = Camera.CFrame:Lerp(lookAt, 0.1)
+            elseif AimMode == "LockOn" then
+                Camera.CFrame = lookAt 
+            end
+        end
+    end
+
+    -- ESP Elite Corrigido
+    if ESPEnabled then
+        for _, p in pairs(Players:GetPlayers()) do
+            if p ~= Player and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
+                local hl = ESP_Folder:FindFirstChild(p.Name .. "_HL")
+                if not hl then
+                    hl = Instance.new("Highlight")
+                    hl.Name = p.Name .. "_HL"
+                    hl.FillColor = NeonPurple
+                    hl.OutlineColor = Color3.new(1,1,1)
+                    hl.FillTransparency = 0.4
+                    hl.Adornee = p.Character
+                    hl.Parent = ESP_Folder
+                else
+                    if hl.Adornee ~= p.Character then
+                        hl.Adornee = p.Character
+                    end
+                end
+            end
+        end
+    end
+end)
+
+-- Limpeza ao sair
+Players.PlayerRemoving:Connect(function(p)
+    local hl = ESP_Folder:FindFirstChild(p.Name .. "_HL")
+    if hl then hl:Destroy() end
+end)
+
+CreateToggle(CombatPage, "Dynamic Smooth Assist", function(v) 
+    AimMode = v and "Smooth" or "Off" 
+end)
+
+CreateToggle(CombatPage, "Hard Lock Head (FOV)", function(v) 
+    AimMode = v and "LockOn" or "Off" 
+    FOVFrame.Visible = v
+end)
+
+CreateToggle(VisualsPage, "Elite ESP Highlight", function(v) 
+    ESPEnabled = v 
+    if not v then ESP_Folder:ClearAllChildren() end 
+end)
+
+local function CreateTab(name, emoji)
+	local btn = Instance.new("TextButton")
+	btn.Parent = MenuContainer
+	btn.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+	btn.Size = UDim2.new(1, -10, 0, 35)
+	btn.Font = Enum.Font.GothamMedium
+	btn.Text = emoji .. " " .. name
+	btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+	btn.TextSize = 14
+	Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
+	local stroke = AddNeonStroke(btn, 2)
+	stroke.Enabled = false
+	btn.MouseButton1Click:Connect(function()
+		for _, v in pairs(MenuContainer:GetChildren()) do
+			if v:IsA("TextButton") and v:FindFirstChild("UIStroke") then v.UIStroke.Enabled = false end
+		end
+		for _, p in pairs(Pages) do p.Visible = false end
+		stroke.Enabled = true
+		if Pages[name] then Pages[name].Visible = true end
+	end)
+	return btn
+end
+
+CreateTab("Combat", "🎯")
+CreateTab("Visuals", "👀")
+
+-- [[ PERFIL ]] --
+ProfileFrame.Parent = MainFrame
+ProfileFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+ProfileFrame.Position = UDim2.new(0, 10, 1, -45)
+ProfileFrame.Size = UDim2.new(0, 145, 0, 35)
+Instance.new("UICorner", ProfileFrame).CornerRadius = UDim.new(0, 8)
+AddNeonStroke(ProfileFrame, 1)
+
+ProfileImage.Parent = ProfileFrame
+ProfileImage.Position = UDim2.new(0, 5, 0, 5)
+ProfileImage.Size = UDim2.new(0, 25, 0, 25)
+pcall(function() 
+    ProfileImage.Image = Players:GetUserThumbnailAsync(Player.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size420x420)
+end)
+Instance.new("UICorner", ProfileImage).CornerRadius = UDim.new(1, 0)
+
+ProfileName.Parent = ProfileFrame
+ProfileName.BackgroundTransparency = 1
+ProfileName.Position = UDim2.new(0, 35, 0, 0)
+ProfileName.Size = UDim2.new(1, -40, 1, 0)
+ProfileName.Font = Enum.Font.GothamMedium
+ProfileName.Text = Player.DisplayName
+ProfileName.TextColor3 = Color3.fromRGB(255, 255, 255)
+ProfileName.TextSize = 11
+
+-- [[ CONTROLES ]] --
+CloseBtn.Parent = MainFrame
+CloseBtn.BackgroundTransparency = 1
+CloseBtn.Position = UDim2.new(1, -40, 0, 5)
+CloseBtn.Size = UDim2.new(0, 35, 0, 35)
+CloseBtn.Text = "X"
+CloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseBtn.TextSize = 20
+CloseBtn.MouseButton1Click:Connect(function() 
+    FOVGui:Destroy()
+    ScreenGui:Destroy() 
+end)
+
+-- [[ ESCALONAMENTO (ATUALIZADO PARA 3 TAMANHOS) ]] --
+local currentScale = 2
+local scales = {
+	{Size = UDim2.new(0, 450, 0, 300), LineWidth = 420}, -- Pequeno
+	{Size = UDim2.new(0, 550, 0, 350), LineWidth = 520}, -- Normal
+    {Size = UDim2.new(0, 700, 0, 450), LineWidth = 670}, -- Grande
+}
+
+ScaleBtn.Parent = MainFrame
+ScaleBtn.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+ScaleBtn.Position = UDim2.new(1, -110, 0, 7)
+ScaleBtn.Size = UDim2.new(0, 30, 0, 30)
+ScaleBtn.Text = "⚙️"
+ScaleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+Instance.new("UICorner", ScaleBtn).CornerRadius = UDim.new(0, 8)
+AddNeonStroke(ScaleBtn, 1)
+
+ScaleBtn.MouseButton1Click:Connect(function()
+	currentScale = currentScale + 1
+	if currentScale > #scales then currentScale = 1 end
+	local newScale = scales[currentScale]
+	
+    TweenService:Create(MainFrame, TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {Size = newScale.Size}):Play()
+	TweenService:Create(TitleLine, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {Size = UDim2.new(0, newScale.LineWidth, 0, 1)}):Play()
+end)
+
+MinimizeBtn.Parent = MainFrame
+MinimizeBtn.BackgroundTransparency = 1
+MinimizeBtn.Position = UDim2.new(1, -75, 0, 5)
+MinimizeBtn.Size = UDim2.new(0, 35, 0, 35)
+MinimizeBtn.Text = "-"
+MinimizeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+MinimizeBtn.TextSize = 25
+
+MinimizeBtn.MouseButton1Click:Connect(function()
+	local isExpanded = MainFrame.Size.Y.Offset > 50
+	if isExpanded then
+		MenuContainer.Visible = false; ContentContainer.Visible = false
+		TitleLine.Visible = false; ScaleBtn.Visible = false; ProfileFrame.Visible = false
+		MainFrame:TweenSize(UDim2.new(0, scales[currentScale].Size.X.Offset, 0, 40), "Out", "Quad", 0.3, true)
+		MinimizeBtn.Text = "+"
+	else
+		MainFrame:TweenSize(scales[currentScale].Size, "Out", "Quad", 0.3, true)
+		MinimizeBtn.Text = "-"; MenuContainer.Visible = true; ContentContainer.Visible = true
+		TitleLine.Visible = true; ScaleBtn.Visible = true; ProfileFrame.Visible = true
+	end
+end)
+
+-- [[ DRAG ]] --
+local function MakeDraggable(obj)
+	local dragging, dragStart, startPos
+	obj.InputBegan:Connect(function(input)
+		if (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) then
+			dragging = true
+			dragStart = input.Position
+			startPos = obj.Position
+		end
+	end)
+	UserInputService.InputChanged:Connect(function(input)
+		if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+			local delta = input.Position - dragStart
+			obj.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+		end
+	end)
+	obj.InputEnded:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			dragging = false
+		end
+	end)
+end
+
+MakeDraggable(Icon)
+MakeDraggable(MainFrame)
+Icon.MouseButton1Click:Connect(function() MainFrame.Visible = not MainFrame.Visible end)
